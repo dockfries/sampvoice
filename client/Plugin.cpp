@@ -134,14 +134,22 @@ bool Plugin::OnPluginLoad(const HMODULE hModule) noexcept
 
 bool Plugin::OnSampLoad(const HMODULE hModule) noexcept
 {
-#if defined(SAMP_R3)
+#if defined(SAMP_R1)
+    Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.7-R1");
+#elif defined(SAMP_R2)
+    Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.7-R2");
+#elif defined(SAMP_R3)
     Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.7-R3");
+#elif defined(SAMP_R3_1)
+    Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.7-R3-1");
+#elif defined(SAMP_R4)
+    Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.7-R4");
 #elif defined(SAMP_R5)
     Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.7-R5");
 #elif defined(SAMP_DL)
     Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.DL");
 #else
-    Logger::LogToFile("[sv:dbg:samp:version] : client compiled for SA-MP 0.3.7-R1");
+#error Unknown SAMP version
 #endif
 
     Plugin::sampBaseAddr = reinterpret_cast<DWORD>(hModule);
@@ -195,6 +203,8 @@ bool Plugin::OnSampLoad(const HMODULE hModule) noexcept
 
 void Plugin::OnInitGame() noexcept
 {
+    RakNet::TryHookRakClient();
+
     Plugin::drawRadarHook = MakeCallHook(0x58FC53, Plugin::DrawRadarHook);
 
     GameUtil::DisableAntiCheat();
@@ -222,6 +232,8 @@ void Plugin::OnExitGame() noexcept
 void Plugin::MainLoop()
 {
     if (!Samp::IsLoaded()) return;
+
+    RakNet::TryHookRakClient();
 
     if (Plugin::gameStatus && !GameUtil::IsGameActive())
     {

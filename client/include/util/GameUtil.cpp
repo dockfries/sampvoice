@@ -90,7 +90,10 @@ bool GameUtil::GetRadarRect(CRect& radarRect) noexcept
     auto radarWidth = *reinterpret_cast<float*>(0x866b74); // 76.f
     auto radarHeight = *reinterpret_cast<float*>(0x866b78); // 94.f
 
-#if defined(SAMP_R3)
+    // SA-MP's radar code applies these values in R3, R3-1, R4 and R5.
+    // R1/R2 have no widescreen radar scaling, while DL only changes the
+    // scaling factors and not the 82x96 radar dimensions.
+#if defined(SAMP_R3) || defined(SAMP_R3_1) || defined(SAMP_R4) || defined(SAMP_R5)
     if (TheCamera.m_bWideScreenOn)
     {
         multWidth = 0.00222f * screenHeight / screenWidth;
@@ -126,9 +129,18 @@ void GameUtil::DisableAntiCheat()
         DefinePatch(0x298116, "\xB8\x45\x00\x00\x00\xC2\x1C\x00"),
         DefinePatch(0x286923, "\xB8\x45\x00\x00\x00\xC2\x1C\x00"),
         DefinePatch(0x99250,  "\xC3")
+#elif defined(SAMP_R2)
+        DefinePatch(0xB3140,  "\xB8\x45\x00\x00\x00\xC2\x1C\x00"),
+        DefinePatch(0x992F0,  "\xC3")
 #elif defined(SAMP_R3)
+        DefinePatch(0xC4D80,  "\xB8\x45\x00\x00\x00\xC2\x1C\x00"),
+        DefinePatch(0x9D1A0,  "\xC3")
+#elif defined(SAMP_R3_1)
         DefinePatch(0xC4DC0,  "\xB8\x45\x00\x00\x00\xC2\x1C\x00"),
         DefinePatch(0x9D1A0,  "\xC3")
+#elif defined(SAMP_R4)
+        DefinePatch(0xC4550,  "\xB8\x45\x00\x00\x00\xC2\x1C\x00"),
+        DefinePatch(0x9D8E0,  "\xC3")
 #elif defined(SAMP_R5)
         DefinePatch(0xC4530,  "\xB8\x45\x00\x00\x00\xC2\x1C\x00"),
         DefinePatch(0x9D8B0,  "\xC3")

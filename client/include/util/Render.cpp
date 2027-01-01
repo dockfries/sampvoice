@@ -27,19 +27,14 @@ namespace
     constexpr BYTE GameDirect3DCreate9CallBytes[] { 0xE8, 0x1B, 0x19, 0x01, 0x00 };
 }
 
-bool Render::Init() noexcept
+bool Render::PrepareDirect3DCreate9Hook() noexcept
 {
-    if (Render::initStatus) return false;
-
-    Logger::LogToFile("[dbg:render:init] : module initializing...");
+    if (Render::hookDirect3DCreate9 != nullptr)
+        return true;
 
     if (std::memcmp(GameDirect3DCreate9Call, GameDirect3DCreate9CallBytes,
         sizeof(GameDirect3DCreate9CallBytes)) != 0)
-    {
-        Logger::LogToFile("[err:render:init] : unsupported gta executable; "
-            "Direct3DCreate9 call site validation failed at 0x7F630B");
         return false;
-    }
 
     try
     {
@@ -49,8 +44,31 @@ bool Render::Init() noexcept
     }
     catch (const std::exception& exception)
     {
-        Logger::LogToFile("[err:render:init] : failed to create function hooks");
         Render::hookDirect3DCreate9.reset();
+        return false;
+    }
+
+    return true;
+}
+
+bool Render::Init() noexcept
+{
+    if (Render::initStatus) return false;
+
+    Logger::LogToFile("[dbg:render:init] : module initializing...");
+
+    if (Render::hookDirect3DCreate9 == nullptr &&
+        std::memcmp(GameDirect3DCreate9Call, GameDirect3DCreate9CallBytes,
+        sizeof(GameDirect3DCreate9CallBytes)) != 0)
+    {
+        Logger::LogToFile("[err:render:init] : unsupported gta executable; "
+            "Direct3DCreate9 call site validation failed at 0x7F630B");
+        return false;
+    }
+
+    if (!Render::PrepareDirect3DCreate9Hook())
+    {
+        Logger::LogToFile("[err:render:init] : failed to create function hooks");
         return false;
     }
 

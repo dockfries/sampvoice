@@ -1,4 +1,4 @@
-﻿/*
+/*
     This is a SampVoice project file
     Author: CyberMor <cyber.mor.2020@gmail.ru>
     open.mp version author: AmyrAhmady (iAmir) <hhm6@yahoo.com>
@@ -42,6 +42,7 @@ private:
 public:
 
     static bool Init() noexcept;
+    static void TryHookRakClient() noexcept;
     static bool IsInited() noexcept;
     static bool IsLoaded() noexcept;
     static void Free() noexcept;
@@ -146,7 +147,6 @@ private:
 private:
 
     static void HookSampDestruct() noexcept;
-    static void HookRaknetInit() noexcept;
 
 private:
 
@@ -164,7 +164,6 @@ private:
     static RakClientInterface* pRakClientInterface;
     static RakClientInterface** ppRakClientInterface;
 
-    static Memory::JumpHookPtr rakClientInitHook;
     static Memory::JumpHookPtr sampDestructHook;
 
 };

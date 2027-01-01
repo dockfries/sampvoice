@@ -5,8 +5,6 @@
 #include "Addresses.h"
 #include "Logger.h"
 
-static DWORD rakClientOffset { 0 };
-
 bool RakNet::Init() noexcept
 {
     if (RakNet::initStatus)
@@ -14,25 +12,14 @@ bool RakNet::Init() noexcept
 
     Logger::LogToFile("[dbg:raknet:init] : module initializing...");
 
-    const auto rcInitAddr = Addresses::GetRcInitAddr();
-
-    if (*reinterpret_cast<WORD*>(rcInitAddr) == 0x4689)
-        rakClientOffset = *reinterpret_cast<BYTE*>(rcInitAddr + 2);
-    else if (*reinterpret_cast<WORD*>(rcInitAddr) == 0x8689)
-        rakClientOffset = *reinterpret_cast<DWORD*>(rcInitAddr + 2);
-
-    Logger::LogToFile("[dbg:raknet:init] : found rakclient interface offset (value:0x%x)", rakClientOffset);
-
     try
     {
         RakNet::sampDestructHook = MakeJumpHook(Addresses::GetSampDestructAddr(), RakNet::HookSampDestruct);
-        RakNet::rakClientInitHook = MakeJumpHook(rcInitAddr, RakNet::HookRaknetInit);
     }
     catch (const std::exception& exception)
     {
         Logger::LogToFile("[err:raknet:init] : failed to create function hooks");
         RakNet::sampDestructHook.reset();
-        RakNet::rakClientInitHook.reset();
         return false;
     }
 
@@ -49,7 +36,41 @@ bool RakNet::Init() noexcept
 
     RakNet::initStatus = true;
 
+    RakNet::TryHookRakClient();
+
     return true;
+}
+
+void RakNet::TryHookRakClient() noexcept
+{
+    if (!RakNet::initStatus || RakNet::loadStatus)
+        return;
+
+    // CNetGame's constructor is protected on some builds. Install the proxy
+    // once the completed object is published through CNetGame::Instance.
+    const auto pNetGame = sv::RefNetGame();
+    if (pNetGame == nullptr)
+        return;
+
+    auto* const pOrigInterface = pNetGame->m_pRakClient;
+    if (pOrigInterface == nullptr)
+        return;
+
+    const auto pInterfaceHook = new (std::nothrow) RakClientHookInterface(pOrigInterface);
+    if (pInterfaceHook == nullptr)
+    {
+        Logger::LogToFile("[err:raknet:hookinit] : failed to load module");
+        return;
+    }
+
+    Logger::LogToFile("[dbg:raknet:hookinit] : module loading...");
+
+    RakNet::pRakClientInterface = pOrigInterface;
+    RakNet::ppRakClientInterface = &pNetGame->m_pRakClient;
+    *RakNet::ppRakClientInterface = pInterfaceHook;
+    RakNet::loadStatus = true;
+
+    Logger::LogToFile("[dbg:raknet:hookinit] : module loaded");
 }
 
 bool RakNet::IsInited() noexcept
@@ -70,7 +91,6 @@ void RakNet::Free() noexcept
     Logger::LogToFile("[dbg:raknet:free] : module releasing...");
 
     RakNet::sampDestructHook.reset();
-    RakNet::rakClientInitHook.reset();
 
     if (RakNet::connectStatus)
     {
@@ -619,51 +639,6 @@ void __declspec(naked) RakNet::HookSampDestruct() noexcept
     }
 }
 
-void __declspec(naked) RakNet::HookRaknetInit() noexcept
-{
-    static LPVOID retAddr { nullptr };
-    static RakClientInterface* retIface { nullptr };
-
-    __asm {
-        pushad
-        mov ebp, esp
-        sub esp, __LOCAL_SIZE
-        mov pRakClientInterface, eax
-    }
-
-    Logger::LogToFile("[dbg:raknet:hookinit] : module loading...");
-
-    retAddr = RakNet::rakClientInitHook->GetPatch().memAddr;
-    RakNet::rakClientInitHook.reset();
-
-    __asm {
-        mov eax, rakClientOffset
-        add eax, esi
-        mov ppRakClientInterface, eax
-    }
-
-    retIface = new (std::nothrow) RakClientHookInterface(RakNet::pRakClientInterface);
-
-    if (retIface == nullptr)
-    {
-        Logger::LogToFile("[err:raknet:hookinit] : failed to load module");
-        retIface = RakNet::pRakClientInterface;
-        RakNet::Free();
-    }
-    else
-    {
-        Logger::LogToFile("[dbg:raknet:hookinit] : module loaded");
-        RakNet::loadStatus = true;
-    }
-
-    __asm {
-        mov esp, ebp
-        popad
-        mov eax, retIface
-        jmp retAddr
-    }
-}
-
 bool RakNet::initStatus { false };
 bool RakNet::loadStatus { false };
 bool RakNet::connectStatus { false };
@@ -677,5 +652,4 @@ std::vector<RakNet::DisconnectCallback> RakNet::disconnectCallbacks;
 RakClientInterface* RakNet::pRakClientInterface { nullptr };
 RakClientInterface** RakNet::ppRakClientInterface { nullptr };
 
-Memory::JumpHookPtr RakNet::rakClientInitHook { nullptr };
 Memory::JumpHookPtr RakNet::sampDestructHook { nullptr };

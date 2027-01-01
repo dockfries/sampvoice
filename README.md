@@ -1,10 +1,14 @@
-# **SAMPVOICE** [Original repository](https://github.com/CyberMor/sampvoice)
-English | [Русский](https://github.com/dockfries/sampvoice/blob/master/README.ru.md) | [简体中文](https://github.com/dockfries/sampvoice/blob/master/README.zh-CN.md)
+# **SAMPVOICE**
+
+English | [Русский](README.ru.md) | [简体中文](README.zh-CN.md)
+
+**SAMPVOICE** is a fork of [AmyrAhmady/sampvoice](https://github.com/AmyrAhmady/sampvoice), the open.mp port of [CyberMor/sampvoice](https://github.com/CyberMor/sampvoice), with additional client-side improvements and support for all seven SA-MP 0.3.7 client builds.
 
 ## Changes in this fork
----------------------------------
+
 This fork adds several client-side improvements on top of the open.mp port:
 
+* **Seven SA-MP client builds** — R1, R2, R3, R3-1, R4, R5-1 and DL-1 are built from the same source. SAMP-API is tracked as a git submodule at `lib/sampapi`.
 * **External UI resources** — the client loads fonts, icons, the blur shader and
   language packs from the `sampvoice/resources/` and `sampvoice/languages/`
   folders placed next to the `.asi`, instead of embedding them. No UI resource
@@ -38,48 +42,48 @@ This fork adds several client-side improvements on top of the open.mp port:
   self-management, font data kept alive for the atlas lifetime).
 
 ## Description
----------------------------------
+
 **SAMPVOICE** - is a Software Development Kit (SDK) for implementing voice communication systems in the Pawn language for open.mp servers.
 
 #### Version support
-----------------------------------
-* Client: SA:MP 0.3.7 (R1, R3-1, R5-1, DL-1)
+
+* Client: SA:MP 0.3.7 (R1, R2, R3, R3-1, R4, R5-1, DL-1)
 * Server: Latest open.mp version
 
 ## Features
----------------------------------
+
 * Controlled voice transmission
 * Player microphone control
 * Binding a voice stream to game objects
 * And many more features...
 
 ## Installation
----------------------------------
+
 For the plugin to work, it must be installed by the players and on the server. There is a client and server part of the plugin for this.
 
 #### For players
----------------------------------
+
 Players have access to 2 installation options: automatic (via the installer) and manual (via the archive).
 
 ##### Automatically
----------------------------------
+
 1. In order to download the installer, head over to [the `releases` page](https://github.com/dockfries/sampvoice/releases) and choose the desired version of the plugin.
 2. After downloading, launch the installer and choose the desired language for your installation, afterwards the installer will automatically find your GTA San Andreas folder.
 3. If the directory is correct, click "OK" and wait for the installation to complete. After the installation is complete, the installer will exit.
 
 ##### Manually
----------------------------------
+
 1. Head over [the `releases` page](https://github.com/dockfries/sampvoice/releases) and download the archive with the desired client version.
 2. Extract the archive to your GTA San Andreas folder.
 
 #### For developers
----------------------------------
+
 1. Download from [the `releases` page](https://github.com/dockfries/sampvoice/releases) the desired version of the plugin for your platform.
 2. Unpack the archive to the root directory of the server.
 3. Add to the *server.cfg* server configuration file the line *"plugins sampvoice"* for *Win32* and *"plugins sampvoice.so"* for *Linux x86*. **(If you have a Pawn.RakNet plugin be sure to place SampVoice after it)**
 
 ## Usage
----------------------------------
+
 To get started using the plugin, read the documentation that comes with the server side. To do this, open the *sampvoice.chm* file using the Windows reference. **(If the documentation does not open, right-click on the documentation file, then Properties -> Unblock -> OK)**
 
 To start using the plugin functionality, include the header file:
@@ -88,7 +92,7 @@ To start using the plugin functionality, include the header file:
 ```
 
 #### Quick reference
----------------------------------
+
 You need to know that the plugin uses its own type and constant system. Despite the fact that this is just a wrapper over the basic types of Pawn, it helps to navigate the types of the plugin itself and not to confuse pointers.
 
 In order to redirect audio traffic from player A to player B, you need to create an audio stream (for example, a global one, using **SvCreateGStream**), then attach it to the stream of player A as a speaker (using **SvAttachSpeakerToStream**), after which attach to player B's stream as a listener (using **SvAttachListenerToStream**). Done. Now, when player A's microphone is activated (for example, with the **SvStartRecord** function), his audio traffic will be transmitted and then heard by player B.
@@ -101,7 +105,7 @@ Sound streams are pretty handy. They can be visualized using the example of Disc
 Players can be both speakers and listeners at the same time. In this case, the player's audio traffic will not be forwarded to him.
 
 #### Example
----------------------------------
+
 Let's take a look at some of the plugin's features with a practical example. Below we will create a server that will bind all connected players to the global stream, and also create a local stream for each player. Thus, players will be able to communicate through the global (heard equally at any point on the map) and local (heard only near the player) chats.
 ```cpp
 #include <sampvoice>
@@ -194,7 +198,7 @@ public OnGameModeExit()
 ```
 
 #### Channel Bitmask Routing
----------------------------------
+
 The plugin supports **32 independent audio channels** (bits 0–31) for fine-grained voice routing control. This adds an extra dimension beyond streams: a key press, a speaker attachment, and a stream each carry a channel mask, and voice is forwarded only if all three overlap.
 
 **Key concepts:**
@@ -232,7 +236,7 @@ SvEnableSpeaker(playerid, CH_GLOBAL | CH_TEAM);  // deny squad for this player
 > **Note:** `SvAttachSpeakerToStream` (without `WithChannels`) defaults to mask `0xFFFFFFFF` — no channel restriction. `SvAddKey` (without `WithChannels`) also defaults to `0xFFFFFFFF`. Existing scripts that don't use channels work unchanged.
 
 ## Configuration
----------------------------------
+
 The plugin can be configured via open.mp's `config.json`:
 
 ```json
@@ -252,7 +256,7 @@ The plugin can be configured via open.mp's `config.json`:
 | `sampvoice.updaterate` | 200 | Player position check interval in milliseconds. Lower = more responsive but higher CPU |
 
 ## Compiling
----------------------------------
+
 Plugin compiles for *Win32/x64* and *Linux x86/x86_64* platforms.
 
 The server plugin can be built as **32-bit** or **64-bit**. The client plugin (SA:MP `.asi`) is **32-bit only**.
@@ -269,7 +273,7 @@ cd sampvoice
 ```
 
 ### Windows (Server)
----------------------------------
+
 #### 32-bit server
 ```sh
 mkdir build32
@@ -287,10 +291,10 @@ cmake --build .
 ```
 
 ### Windows (Client)
---------------------------------
+
 The client plugin (`.asi` for SA:MP) can only be built as **32-bit**.
 
-Four SA:MP versions (R1, R3-1, R5-1, DL-1) are built simultaneously:
+Seven SA:MP versions (R1, R2, R3, R3-1, R4, R5-1, DL-1) are built simultaneously:
 
 ```sh
 mkdir build_client
@@ -299,7 +303,9 @@ cmake .. -DBUILD_CLIENT=ON -A Win32
 cmake --build . --target sampvoice-client
 ```
 
-Outputs: `sampvoice_r1.asi`, `sampvoice_r3.asi`, `sampvoice_r5.asi`, `sampvoice_dl.asi`
+Outputs: `sampvoice_r1.asi`, `sampvoice_r2.asi`, `sampvoice_r3.asi`, `sampvoice_r3_1.asi`, `sampvoice_r4.asi`, `sampvoice_r5.asi`, `sampvoice_dl.asi`
+
+> **Note:** The file previously named `sampvoice_r3.asi` targeted R3-1; it is now `sampvoice_r3_1.asi`, while `sampvoice_r3.asi` targets R3.
 
 > **Note:** For packaging the runtime files (BASS DLLs, language files, resources) alongside the `.asi`, refer to the CI workflow in `.github/workflows/build.yml`.
 
@@ -307,10 +313,10 @@ Outputs: `sampvoice_r1.asi`, `sampvoice_r3.asi`, `sampvoice_r5.asi`, `sampvoice_
 >
 > **Customizing the UI font:** drop any TrueType (`.ttf`) or OpenType (`.otf`) font into `sampvoice/resources/font.ttf` / `sampvoice/resources/font.otf` to replace the UI font (the loader prefers `font.ttf`, then `font.otf`). The glyph ranges baked into the atlas cover Latin, Cyrillic, Greek, Hebrew, Arabic (no RTL shaping), full CJK, Japanese kana, Korean and Thai; characters outside those ranges render as fallback boxes. Note that a larger font file only matters if the requested glyphs are within those ranges.
 
-> **Note:** The client requires `d3dx9.h` headers. If you have the DirectX SDK installed, set `DXSDK_DIR`. Otherwise, the build will find them via NuGet (`Microsoft.DXSDK.D3DX`) or use the local headers in `client/include/dxsdk/`. No separate DXSDK installation is required.
+> **Note:** The client requires Direct3D 9 X (`d3dx9`) headers and libraries. Set `DXSDK_DIR` to a DirectX SDK installation, or install the `Microsoft.DXSDK.D3DX` NuGet package (the CI workflow does this automatically).
 
 ### Linux (Server)
----------------------------------
+
 #### 32-bit build
 ```sh
 mkdir build32

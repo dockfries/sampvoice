@@ -3,12 +3,12 @@
 // Unified SA:MP API wrapper for sampvoice client.
 // Provides version-independent access to sampapi types.
 //
+// SAMPVOICE_NS compile-time define selects the right namespace
+// (e.g. v037r1, v037r2, v037r3_0, v037r3, v037r4, v037r5, v03dl).
+//
 // Include path order resolves version-specific headers:
 //   1. lib/sampapi/include/sampapi/{version}  → unqualified includes
 //   2. lib/sampapi/include                     → common sampapi headers
-//
-// SAMPVOICE_NS compile-time define selects the right namespace
-// (e.g. v037r1, v037r3, v037r5, v03dl).
 //
 // Singleton accessors provided by sampapi:
 //   sv::RefNetGame()  sv::RefChat()  sv::RefInputBox()

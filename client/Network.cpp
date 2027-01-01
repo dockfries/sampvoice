@@ -11,6 +11,8 @@
 
 #include "Network.h"
 
+#include <chrono>
+
 #include <util/Logger.h>
 #include <util/RakNet.h>
 #include <util/GameUtil.h>
@@ -317,7 +319,8 @@ void Network::RemoveDisconnectCallback(const std::size_t callback) noexcept
 void Network::VoiceThread() noexcept
 {
     VoicePacket keepAlivePacket;
-    Timer::time_t keepAliveLastTime { NULL };
+    auto keepAliveLastTime = std::chrono::steady_clock::now() -
+        std::chrono::milliseconds(kKeepAliveInterval);
 
     ZeroMemory(&keepAlivePacket, sizeof(keepAlivePacket));
 
@@ -338,9 +341,9 @@ void Network::VoiceThread() noexcept
         // Sending keep-alive packets...
         // -----------------------------------------------------------------
 
-        const auto curTime = Timer::Get();
+        const auto curTime = std::chrono::steady_clock::now();
 
-        if (curTime - keepAliveLastTime >= kKeepAliveInterval)
+        if (curTime - keepAliveLastTime >= std::chrono::milliseconds(kKeepAliveInterval))
         {
             send(Network::socketHandle, reinterpret_cast<PCCH>(&keepAlivePacket),
                  sizeof(keepAlivePacket), NULL);

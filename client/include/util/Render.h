@@ -50,6 +50,7 @@ public:
 
     static bool Init() noexcept;
     static void Free() noexcept;
+    static bool PrepareDirect3DCreate9Hook() noexcept;
 
     static bool GetWindowHandle(HWND& windowHandle) noexcept;
     static bool GetScreenSize(float& screenWidth, float& screenHeight) noexcept;

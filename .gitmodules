@@ -4,3 +4,7 @@
 [submodule "lib/omp-net"]
 	path = lib/omp-net
 	url = https://github.com/openmultiplayer/open.mp-network
+[submodule "lib/sampapi"]
+	path = lib/sampapi
+	url = https://github.com/dockfries/SAMP-API.git
+	branch = main

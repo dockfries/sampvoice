@@ -42,7 +42,7 @@ jobs:
   build-windows-client:
     strategy:
       matrix:
-        version: [r1, r3, r5, dl]
+        version: [r1, r2, r3, r3_1, r4, r5, dl]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7

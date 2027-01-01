@@ -11,12 +11,20 @@
 
 #include "Plugin.h"
 
+#include <util/Render.h>
+
 #include <sstream>
 #include <string>
 
 static DWORD WINAPI PluginInitializationThread(const LPVOID parameter)
 {
     const auto pluginModule = static_cast<HMODULE>(parameter);
+
+    // Install the call-site hook before the rest of plugin startup. GTA may
+    // create its Direct3D9 device before the worker gets through Logger/Storage
+    // initialization, and this must not run inside DllMain while omp-cef or
+    // another ASI loader is also initializing.
+    Render::PrepareDirect3DCreate9Hook();
 
     if (!Plugin::OnPluginLoad(pluginModule))
         return FALSE;

@@ -1,10 +1,14 @@
-# **SAMPVOICE** [原始仓库](https://github.com/CyberMor/sampvoice)
-简体中文 | [English](https://github.com/dockfries/sampvoice/blob/master/README.md) | [Русский](https://github.com/dockfries/sampvoice/blob/master/README.ru.md)
+# **SAMPVOICE**
+
+[English](README.md) | [Русский](README.ru.md) | 简体中文
+
+**SAMPVOICE** 是 [AmyrAhmady/sampvoice](https://github.com/AmyrAhmady/sampvoice)（[CyberMor/sampvoice](https://github.com/CyberMor/sampvoice) 的 open.mp 移植版）的 fork，包含额外的客户端改进，并支持全部七个 SA:MP 0.3.7 客户端版本。
 
 ## 本分支的改动
----------------------------------
+
 本分支在 open.mp 移植版基础上，增加了一系列客户端改进：
 
+* **七个 SA:MP 客户端版本** —— R1、R2、R3、R3-1、R4、R5-1 和 DL-1 由同一份源码构建；SAMP-API 以 git submodule 形式放在 `lib/sampapi`。
 * **外部 UI 资源** —— 客户端从 `.asi` 同级的 `sampvoice/resources/` 和 `sampvoice/languages/` 文件夹加载字体、图标、模糊着色器和语言包，不再编译进二进制。没有 UI 资源被打进 `.asi`。
   * 用户可替换 `sampvoice/resources/font.ttf`（或 `font.otf`）来更换 UI 字体。烘焙进图集（atlas）的字形覆盖：拉丁、西里尔、希腊、希伯来、阿拉伯（仅有字形，无 RTL 排版）、全量 CJK、日文假名、韩文谚文和泰文。
 * **运行时语言包** —— 菜单文案从 `sampvoice/languages/<名称>.json`（UTF-8，键值对）加载，并带英文兜底。在"常规"页有语言选择下拉框，可运行时切换并持久化。内置语言：English、Русский、Srpski、Bahasa Indonesia、Português (Brasil)、简体中文。
@@ -15,48 +19,48 @@
 * **Dear ImGui 升级到 v1.92.9b**（从 1.68 WIP），并适配新 API（`BeginChild(ImGuiChildFlags_FrameStyle)`、`ImTextureRef`、图集自管理、字体数据在图集生命周期内常驻）。
 
 ## 简介
----------------------------------
+
 **SAMPVOICE** —— 一个用于在 Pawn 语言中为 open.mp 服务器实现语音通信系统的软件开发工具包（SDK）。
 
 #### 版本支持
-----------------------------------
-* 客户端：SA:MP 0.3.7（R1、R3-1、R5-1、DL-1）
+
+* 客户端：SA:MP 0.3.7（R1、R2、R3、R3-1、R4、R5-1、DL-1）
 * 服务端：最新 open.mp 版本
 
 ## 功能
----------------------------------
+
 * 受控的语音传输
 * 玩家麦克风控制
 * 将语音流绑定到游戏对象
 * 以及更多功能……
 
 ## 安装
----------------------------------
+
 要让插件正常工作，玩家端和服务端都必须安装。插件分为客户端和服务端两部分。
 
 #### 玩家安装
----------------------------------
+
 玩家有 2 种安装方式：自动（通过安装程序）和手动（通过压缩包）。
 
 ##### 自动安装
----------------------------------
+
 1. 前往[发布页面](https://github.com/dockfries/sampvoice/releases)，选择所需版本的插件下载安装程序。
 2. 下载后运行安装程序，选择安装语言，安装程序会自动找到你的 GTA San Andreas 目录。
 3. 如果目录正确，点击"确定"并等待安装完成。安装完成后，安装程序会退出。
 
 ##### 手动安装
----------------------------------
+
 1. 前往[发布页面](https://github.com/dockfries/sampvoice/releases)，下载所需客户端版本的压缩包。
 2. 将压缩包解压到你的 GTA San Andreas 目录。
 
 #### 开发者安装
----------------------------------
+
 1. 从[发布页面](https://github.com/dockfries/sampvoice/releases)下载适用于你平台的插件版本。
 2. 将压缩包解压到服务器的根目录。
 3. 在 *server.cfg* 服务器配置文件中添加一行 *"plugins sampvoice"*（*Win32*）或 *"plugins sampvoice.so"*（*Linux x86*）。**（如果你有 Pawn.RakNet 插件，请确保 SampVoice 排在它之后）**
 
 ## 使用
----------------------------------
+
 要开始使用插件，请阅读随服务端附带的文档。用 Windows 帮助查看器打开 *sampvoice.chm* 文件。**（如果文档打不开，右键点击文档文件，然后 属性 -> 解除锁定 -> 确定）**
 
 要使用插件功能，需包含头文件：
@@ -65,7 +69,7 @@
 ```
 
 #### 快速参考
----------------------------------
+
 需要知道，插件使用自己的类型和常量系统。尽管这只是一个对 Pawn 基础类型的包装，但它有助于理解插件自身的类型，避免混淆指针。
 
 要把玩家 A 的语音流量重定向到玩家 B，你需要创建一个音频流（例如用 **SvCreateGStream** 创建全局流），然后用 **SvAttachSpeakerToStream** 把它作为说话者附加到玩家 A 的流，再用 **SvAttachListenerToStream** 把玩家 B 作为收听者附加到该流。完成。现在，当玩家 A 的麦克风激活时（例如用 **SvStartRecord** 函数），他的语音流量就会被传输，玩家 B 就能听到。
@@ -78,7 +82,7 @@
 玩家可以同时是说话者和收听者。在这种情况下，该玩家的语音流量不会转发给他自己。
 
 #### 示例
----------------------------------
+
 下面用一个实际例子来看看插件的一些功能。我们将创建一个服务器，把所有连接玩家绑定到全局流，同时为每个玩家创建一个本地流。这样，玩家就可以通过全局（地图上任何位置听声音量相同）和本地（只有玩家附近能听到）两种聊天进行交流。
 ```cpp
 #include <sampvoice>
@@ -170,7 +174,7 @@ public OnGameModeExit()
 ```
 
 #### 频道位掩码路由
----------------------------------
+
 插件支持 **32 个独立的音频频道**（位 0–31），用于精细的语音路由控制。这比"流"多了一个维度：一次按键、一个说话者挂载和一个流各自携带一个频道掩码，只有三者都重叠时语音才会被转发。
 
 **核心概念：**
@@ -208,7 +212,7 @@ SvEnableSpeaker(playerid, CH_GLOBAL | CH_TEAM);  // 禁止该玩家使用小队�
 > **注意：** `SvAttachSpeakerToStream`（不带 `WithChannels`）默认掩码为 `0xFFFFFFFF` —— 不限频道。`SvAddKey`（不带 `WithChannels`）同样默认 `0xFFFFFFFF`。不使用频道的现有脚本无需改动即可正常工作。
 
 ## 配置
----------------------------------
+
 插件可以通过 open.mp 的 `config.json` 配置：
 
 ```json
@@ -228,7 +232,7 @@ SvEnableSpeaker(playerid, CH_GLOBAL | CH_TEAM);  // 禁止该玩家使用小队�
 | `sampvoice.updaterate` | 200 | 玩家位置检查间隔（毫秒）。越小响应越快，但 CPU 占用越高 |
 
 ## 编译
----------------------------------
+
 插件支持 *Win32/x64* 和 *Linux x86/x86_64* 平台。
 
 服务端插件可编译为 **32 位**或 **64 位**。客户端插件（SA:MP `.asi`）**仅限 32 位**。
@@ -245,7 +249,7 @@ cd sampvoice
 ```
 
 ### Windows（服务端）
----------------------------------
+
 #### 32 位服务端
 ```sh
 mkdir build32
@@ -263,10 +267,10 @@ cmake --build .
 ```
 
 ### Windows（客户端）
---------------------------------
+
 客户端插件（SA:MP `.asi`）**仅限 32 位**。
 
-四个 SA:MP 版本（R1、R3-1、R5-1、DL-1）会同时编译：
+七个 SA:MP 版本（R1、R2、R3、R3-1、R4、R5-1、DL-1）会同时编译：
 
 ```sh
 mkdir build_client
@@ -275,7 +279,9 @@ cmake .. -DBUILD_CLIENT=ON -A Win32
 cmake --build . --target sampvoice-client
 ```
 
-输出：`sampvoice_r1.asi`、`sampvoice_r3.asi`、`sampvoice_r5.asi`、`sampvoice_dl.asi`
+输出：`sampvoice_r1.asi`、`sampvoice_r2.asi`、`sampvoice_r3.asi`、`sampvoice_r3_1.asi`、`sampvoice_r4.asi`、`sampvoice_r5.asi`、`sampvoice_dl.asi`
+
+> **注意：** 以前名为 `sampvoice_r3.asi` 的文件实际对应 R3-1，现在改为 `sampvoice_r3_1.asi`；新的 `sampvoice_r3.asi` 对应真正的 R3。
 
 > **注意：** 打包运行时文件（BASS DLL、语言文件、资源）到 `.asi` 旁，请参考 CI 工作流 `.github/workflows/build.yml`。
 
@@ -283,10 +289,10 @@ cmake --build . --target sampvoice-client
 >
 > **自定义 UI 字体：** 把任意 TrueType（`.ttf`）或 OpenType（`.otf`）字体放到 `sampvoice/resources/font.ttf` / `sampvoice/resources/font.otf` 即可替换 UI 字体（加载器优先 `font.ttf`，其次 `font.otf`）。烘焙进图集的字形范围覆盖：拉丁、西里尔、希腊、希伯来、阿拉伯（无 RTL 排版）、全量 CJK、日文假名、韩文谚文和泰文；超出这些范围的字符会显示为占位方框。注意，更大的字体文件只有在所需字形位于这些范围内时才有意义。
 
-> **注意：** 客户端需要 `d3dx9.h` 头文件。如果安装了 DirectX SDK，请设置 `DXSDK_DIR`。否则构建会通过 NuGet（`Microsoft.DXSDK.D3DX`）找到它们，或使用 `client/include/dxsdk/` 中的本地头文件。无需单独安装 DXSDK。
+> **注意：** 客户端需要 Direct3D 9 X（`d3dx9`）头文件和库。请将 `DXSDK_DIR` 指向 DirectX SDK 安装位置，或安装 `Microsoft.DXSDK.D3DX` NuGet 包（CI 工作流会自动处理）。
 
 ### Linux（服务端）
----------------------------------
+
 #### 32 位构建
 ```sh
 mkdir build32

@@ -44,9 +44,9 @@ endif()
 add_definitions(-DSAMP_EN)
 
 # Version parameters (parallel lists)
-set(VER_DIRS  "0.3.7-R1"  "0.3.7-R3-1"  "0.3.7-R5-1"  "0.3.DL-1")
-set(VER_NS    "v037r1"    "v037r3"      "v037r5"      "v03dl")
-set(VER_SUFFIX "r1"       "r3"           "r5"          "dl")
+set(VER_DIRS  "0.3.7-R1"  "0.3.7-R2"  "0.3.7-R3"  "0.3.7-R3-1"  "0.3.7-R4"  "0.3.7-R5-1"  "0.3.DL-1")
+set(VER_NS    "v037r1"    "v037r2"    "v037r3_0"  "v037r3"      "v037r4"    "v037r5"      "v03dl")
+set(VER_SUFFIX "r1"       "r2"        "r3"        "r3_1"        "r4"        "r5"          "dl")
 
 list(LENGTH VER_DIRS NUM_VER)
 math(EXPR NUM_VER "${NUM_VER} - 1")
@@ -98,11 +98,14 @@ foreach(i RANGE ${NUM_VER})
 endforeach()
 
 add_custom_target(sampvoice-client
-    COMMAND ${CMAKE_COMMAND} --build . --target sampvoice_r1
-    COMMAND ${CMAKE_COMMAND} --build . --target sampvoice_r3
-    COMMAND ${CMAKE_COMMAND} --build . --target sampvoice_r5
-    COMMAND ${CMAKE_COMMAND} --build . --target sampvoice_dl
-    WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+    DEPENDS
+        sampvoice_r1
+        sampvoice_r2
+        sampvoice_r3
+        sampvoice_r3_1
+        sampvoice_r4
+        sampvoice_r5
+        sampvoice_dl
 )
 
 if(NUM_VER GREATER_EQUAL 0)
